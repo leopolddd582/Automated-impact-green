@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated Impact — AI Implementation Agency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    /* ── Design Tokens ── */
+    :root {
+      --color-deep-charcoal:    #0D0F14;
+      --color-dark-surface:     #141720;
+      --color-floating-surface: #1C2130;
+      --color-code-bg:          #0A0C10;
+      --color-teal:             #00D4AA;
+      --color-teal-muted:       #00A88A;
+      --color-teal-04:          rgba(0,212,170,0.04);
+      --color-teal-06:          rgba(0,212,170,0.06);
+      --color-teal-08:          rgba(0,212,170,0.08);
+      --color-teal-10:          rgba(0,212,170,0.10);
+      --color-teal-12:          rgba(0,212,170,0.12);
+      --color-teal-15:          rgba(0,212,170,0.15);
+      --color-teal-25:          rgba(0,212,170,0.25);
+      --color-teal-30:          rgba(0,212,170,0.30);
+      --color-teal-40:          rgba(0,212,170,0.40);
+      --color-teal-50:          rgba(0,212,170,0.50);
+      --color-steel:            #3D4A5C;
+      --color-steel-30:         rgba(61,74,92,0.30);
+      --color-off-white:        #F0F4F8;
+      --text-primary:           #FFFFFF;
+      --text-body:              #F0F4F8;
+      --text-secondary:         #7D8EA0;
+      --text-muted:             #3D4A5C;
+      --text-accent:            #00D4AA;
+      --border-default:         rgba(61,74,92,0.40);
+      --border-strong:          rgba(61,74,92,0.60);
+      --border-active:          rgba(0,212,170,0.40);
+      --bg-canvas:              #0D0F14;
+      --bg-card:                #141720;
+      --bg-floating:            #1C2130;
+      --shadow-elevation-2:     0 4px 24px rgba(0,212,170,0.08), 0 1px 4px rgba(0,0,0,0.12);
+      --shadow-elevation-3:     0 4px 24px rgba(0,212,170,0.12), 0 2px 8px rgba(0,0,0,0.15);
+      --shadow-elevation-4:     0 8px 40px rgba(0,0,0,0.20), 0 2px 8px rgba(0,212,170,0.12);
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-body:    'Inter', system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+      --radius-sharp:   4px;
+      --radius-default: 6px;
+      --radius-card:    8px;
+      --radius-pill:    9999px;
+      --ease-enter: cubic-bezier(0.16,1,0.3,1);
+    }
+
+    /* ── Base ── */
+    body {
+      background: var(--color-deep-charcoal);
+      color: var(--text-body);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.4;
+    }
+    ::selection { background: var(--color-teal-25); color: #fff; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── Custom Cursor ── */
+    .cursor {
+      position: fixed; top: 0; left: 0;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--color-teal);
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--color-teal-40);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+    }
+
+    /* ── Nav ── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px; height: 64px;
+      background: rgba(13,15,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-default);
+      will-change: transform;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700; font-size: 15px;
+      letter-spacing: -0.02em; color: var(--text-primary);
+    }
+    .nav-logo-mark {
+      width: 36px; height: 36px;
+      background: none;
+      border-radius: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-logo-mark img {
+      width: 36px; height: 36px;
+      object-fit: contain;
+      display: block;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 32px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px; font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 200ms;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-cta { display: flex; align-items: center; gap: 16px; }
+    .btn-ghost {
+      font-family: var(--font-body); font-size: 14px; font-weight: 500;
+      color: var(--text-secondary); background: none; border: none; cursor: pointer;
+      transition: color 200ms;
+    }
+    .btn-ghost:hover { color: var(--text-primary); }
+    .btn-primary {
+      font-family: var(--font-body); font-size: 14px; font-weight: 600;
+      color: var(--color-deep-charcoal); background: var(--color-teal);
+      border: none; border-radius: var(--radius-default);
+      padding: 10px 20px; cursor: pointer;
+      transition: opacity 200ms, transform 200ms var(--ease-enter);
+    }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 120px 48px 0;
+      position: relative; overflow: hidden; text-align: center;
+    }
+    .hero-bg-grid {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle at 50% 30%, rgba(0,212,170,0.07) 0%, transparent 60%),
+        linear-gradient(rgba(61,74,92,0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(61,74,92,0.12) 1px, transparent 1px);
+      background-size: auto, 48px 48px, 48px 48px;
+      pointer-events: none;
+    }
+    .hero-nodes { position: absolute; inset: 0; pointer-events: none; }
+    .hero-node {
+      position: absolute;
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--color-dark-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-elevation-2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--color-teal-08);
+      border: 1px solid var(--color-teal-25);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px; margin-bottom: 28px;
+      position: relative; opacity: 0;
+    }
+    .hero-badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--color-teal);
+    }
+    .hero-badge span {
+      font-size: 12px; font-weight: 500;
+      color: var(--color-teal); letter-spacing: 0.04em;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 5.5vw, 80px);
+      font-weight: 700; line-height: 1.05;
+      letter-spacing: -0.03em; color: var(--text-primary);
+      max-width: 820px; margin: 0 auto 24px;
+      position: relative; opacity: 0;
+    }
+    .hero h1 em { font-style: normal; color: var(--color-teal); }
+    .hero-sub {
+      font-size: 18px; font-weight: 400; line-height: 1.7;
+      color: var(--text-secondary);
+      max-width: 520px; margin: 0 auto 40px;
+      position: relative; opacity: 0;
+    }
+    .hero-actions {
+      display: flex; align-items: center; gap: 16px;
+      justify-content: center; position: relative;
+      margin-bottom: 16px; opacity: 0;
+    }
+    .btn-primary-lg {
+      font-family: var(--font-body); font-size: 15px; font-weight: 600;
+      color: var(--color-deep-charcoal); background: var(--color-teal);
+      border: none; border-radius: var(--radius-default);
+      padding: 14px 28px; cursor: pointer;
+      transition: opacity 200ms, transform 200ms var(--ease-enter);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary-lg:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-secondary-lg {
+      font-family: var(--font-body); font-size: 15px; font-weight: 500;
+      color: var(--text-body); background: none;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-default);
+      padding: 14px 28px; cursor: pointer;
+      transition: border-color 200ms, color 200ms, transform 200ms var(--ease-enter);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary-lg:hover { border-color: var(--border-active); color: var(--text-primary); transform: translateY(-1px); }
+    .hero-social-proof {
+      font-size: 13px; color: var(--text-secondary);
+      position: relative; margin-bottom: 64px; opacity: 0;
+    }
+    .hero-social-proof span { color: var(--color-teal); font-weight: 500; }
+
+    /* ── Dashboard Mockup ── */
+    .hero-dashboard {
+      position: relative; width: 100%; max-width: 900px;
+      margin: 0 auto; opacity: 0;
+    }
+    .hero-dashboard-inner {
+      background: var(--color-dark-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 -8px 80px rgba(0,212,170,0.10), 0 0 0 1px var(--border-default);
+      overflow: hidden;
+    }
+    .dashboard-topbar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-default);
+      background: var(--color-floating-surface);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #EF4444; }
+    .dot-yellow { background: #F59E0B; }
+    .dot-green { background: #22C55E; }
+    .dash-tab-title {
+      font-family: var(--font-mono); font-size: 12px;
+      color: var(--color-steel); margin-left: 8px;
+    }
+    .dashboard-content {
+      display: grid; grid-template-columns: 200px 1fr; height: 360px;
+    }
+    .dashboard-sidebar {
+      border-right: 1px solid var(--border-default);
+      padding: 16px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 6px;
+      font-size: 13px; font-family: var(--font-body);
+      color: var(--color-steel); cursor: pointer;
+      transition: background 200ms, color 200ms;
+    }
+    .sidebar-item.active {
+      background: var(--color-teal-08); color: var(--color-teal);
+      border: 1px solid var(--color-teal-15);
+    }
+    .sidebar-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .dashboard-main { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .dashboard-header-row { display: flex; align-items: center; justify-content: space-between; }
+    .dashboard-title { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    .metric-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,212,170,0.1); border: 1px solid var(--color-teal-25);
+      border-radius: var(--radius-pill); padding: 4px 10px;
+      font-size: 12px; font-weight: 600; color: var(--color-teal);
+      font-family: var(--font-mono);
+    }
+    .dashboard-metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    .metric-card {
+      background: var(--color-floating-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 6px; padding: 12px;
+    }
+    .metric-label {
+      font-size: 11px; font-family: var(--font-body);
+      color: var(--color-steel); margin-bottom: 4px;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .metric-value {
+      font-size: 20px; font-family: var(--font-display);
+      font-weight: 700; color: var(--text-primary);
+    }
+    .metric-value.teal { color: var(--color-teal); }
+    .chart-area {
+      flex: 1; background: var(--color-floating-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 6px; padding: 12px;
+      position: relative; overflow: hidden;
+    }
+    .chart-label {
+      font-size: 11px; font-family: var(--font-body);
+      color: var(--color-steel);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+    }
+    .chart-svg { width: 100%; height: 80px; display: block; }
+
+    /* ── Sections ── */
+    .section { padding: 96px 48px; max-width: 1280px; margin: 0 auto; }
+    .section-full { padding: 96px 48px; }
+    .overline {
+      font-family: var(--font-display); font-size: 12px;
+      font-weight: 300; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--color-teal); margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 700; letter-spacing: -0.02em;
+      line-height: 1.15; color: var(--text-primary); margin-bottom: 16px;
+    }
+    .section-sub { font-size: 16px; line-height: 1.7; color: var(--text-secondary); max-width: 560px; }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-default), transparent);
+      max-width: 1280px; margin: 0 auto;
+    }
+
+    /* ── Services ── */
+    .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .services-list { display: flex; flex-direction: column; gap: 0; }
+    .service-item {
+      display: flex; gap: 16px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border-default);
+      cursor: pointer; transition: all 200ms;
+    }
+    .service-item:first-child { padding-top: 0; }
+    .service-item.active .service-item-text h4 { color: var(--color-teal); }
+    .service-item-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--color-floating-surface);
+      border: 1px solid var(--border-default);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: border-color 200ms, background 200ms;
+    }
+    .service-item.active .service-item-icon {
+      background: var(--color-teal-08); border-color: var(--color-teal-30);
+    }
+    .service-item-text h4 {
+      font-family: var(--font-display); font-size: 15px; font-weight: 600;
+      color: var(--text-primary); margin-bottom: 4px; transition: color 200ms;
+    }
+    .service-item-text p { font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+    .services-visual { position: sticky; top: 80px; }
+    .services-visual-card {
+      background: var(--color-dark-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-elevation-3);
+      overflow: hidden; aspect-ratio: 4/3; position: relative;
+    }
+    .visual-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-default);
+      background: var(--color-floating-surface);
+    }
+    .visual-title { font-family: var(--font-mono); font-size: 12px; color: var(--color-steel); margin-left: 8px; }
+    .visual-body {
+      padding: 20px; height: calc(100% - 37px);
+      display: flex; flex-direction: column; gap: 12px;
+      overflow: hidden;
+    }
+    .visual-panel { display: none; }
+    .visual-panel.active { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Workflow */
+    .workflow-nodes { display: flex; align-items: center; gap: 0; margin-top: 8px; }
+    .wf-node { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+    .wf-icon {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: var(--color-floating-surface);
+      border: 1px solid var(--border-default);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wf-icon.teal { background: var(--color-teal-08); border-color: var(--color-teal-30); }
+    .wf-label { font-size: 11px; color: var(--color-steel); text-align: center; }
+    .wf-connector {
+      height: 1px; flex: 0 0 24px;
+      background: linear-gradient(90deg, var(--border-default), var(--color-teal-30));
+      position: relative; top: -14px;
+    }
+    .wf-connector::after {
+      content: ''; position: absolute; right: -3px; top: -3px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--color-teal-40);
+    }
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; background: var(--color-floating-surface);
+      border-radius: 6px; border: 1px solid var(--border-default);
+    }
+    .stat-row-label { font-size: 12px; color: var(--color-steel); }
+    .stat-row-val { font-size: 13px; font-family: var(--font-mono); font-weight: 600; }
+    .agent-row {
+      display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+      background: var(--color-floating-surface); border-radius: 6px;
+      border: 1px solid var(--border-default); margin-bottom: 8px;
+    }
+    .agent-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .agent-name { font-size: 12px; font-family: var(--font-mono); color: var(--text-body); flex: 1; }
+    .agent-status { font-size: 11px; font-family: var(--font-mono); }
+    .brief-line { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+    .brief-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--color-teal); margin-top: 6px; flex-shrink: 0; }
+    .brief-text { font-size: 12px; color: var(--color-steel); line-height: 1.6; }
+    .integration-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .integration-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px;
+      background: var(--color-floating-surface);
+      border-radius: 6px; border: 1px solid var(--border-default);
+    }
+    .integration-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-teal); flex-shrink: 0; }
+    .integration-name { font-size: 12px; color: var(--text-body); }
+
+    /* ── Metrics ── */
+    .metrics-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--color-dark-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card); padding: 28px 24px;
+      transition: border-color 200ms, transform 200ms var(--ease-enter);
+      overflow: hidden; position: relative;
+    }
+    .stat-card::after {
+      content: ''; position: absolute;
+      top: -40px; right: -40px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,170,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .stat-card:hover { border-color: var(--border-active); transform: translateY(-2px); }
+    .stat-number {
+      font-family: var(--font-display); font-size: 48px; font-weight: 700;
+      letter-spacing: -0.03em; color: var(--color-teal);
+      line-height: 1; margin-bottom: 8px;
+    }
+    .stat-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+
+    /* ── Team ── */
+    .team-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+    .team-card {
+      background: var(--color-dark-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card); overflow: hidden;
+      transition: border-color 200ms, transform 200ms var(--ease-enter);
+    }
+    .team-card:hover { border-color: var(--border-active); transform: translateY(-2px); }
+    .team-photo {
+      width: 100%; aspect-ratio: 3/4;
+      background: var(--color-floating-surface);
+      position: relative; overflow: hidden;
+    }
+    .team-photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .team-initials-wrap {
+      width: 80px; height: 80px; border-radius: 50%;
+      border: 1px solid var(--border-default);
+      background: var(--color-floating-surface);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .team-photo-initials {
+      font-family: var(--font-display); font-size: 24px;
+      font-weight: 700; color: var(--color-teal-40);
+    }
+    .team-photo-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 60%;
+      background: linear-gradient(to top, rgba(13,15,20,0.9), transparent);
+    }
+    .team-info { padding: 16px; }
+    .team-name { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+    .team-role { font-size: 12px; color: var(--text-secondary); }
+    .team-linkedin {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 8px; font-size: 11px; color: var(--color-teal-50);
+      font-family: var(--font-mono); transition: color 200ms;
+    }
+    .team-linkedin:hover { color: var(--color-teal); }
+
+    /* ── FAQ ── */
+    .faq-section {
+      background: var(--color-dark-surface);
+      border-top: 1px solid var(--border-default);
+      border-bottom: 1px solid var(--border-default);
+    }
+    .faq-inner {
+      display: grid; grid-template-columns: 320px 1fr; gap: 80px;
+      max-width: 1280px; margin: 0 auto; padding: 96px 48px;
+      align-items: start;
+    }
+    .faq-list { display: flex; flex-direction: column; gap: 0; }
+    .faq-item { border-bottom: 1px solid var(--border-default); }
+    .faq-question {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0; cursor: pointer; gap: 16px;
+    }
+    .faq-question-text {
+      font-family: var(--font-display); font-size: 15px; font-weight: 600;
+      color: var(--text-primary); line-height: 1.4;
+    }
+    .faq-icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid var(--border-default);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: var(--color-steel);
+      transition: all 200ms;
+    }
+    .faq-item.open .faq-icon {
+      border-color: var(--color-teal-40);
+      color: var(--color-teal); background: var(--color-teal-08);
+    }
+    .faq-answer { overflow: hidden; height: 0; }
+    .faq-answer-inner {
+      padding: 0 0 20px; font-size: 14px;
+      line-height: 1.7; color: var(--text-secondary);
+    }
+
+    /* ── CTA ── */
+    .cta-section { position: relative; overflow: hidden; }
+    .cta-inner {
+      background: var(--color-dark-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px; padding: 64px;
+      display: grid; grid-template-columns: 1fr auto; gap: 48px;
+      align-items: center; position: relative; overflow: hidden;
+    }
+    .cta-inner::before {
+      content: ''; position: absolute;
+      top: -60px; right: -60px; width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(0,212,170,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-title {
+      font-family: var(--font-display); font-size: clamp(28px,3vw,40px);
+      font-weight: 700; letter-spacing: -0.02em; line-height: 1.15;
+      color: var(--text-primary); margin-bottom: 16px;
+    }
+    .cta-sub { font-size: 15px; line-height: 1.7; color: var(--text-secondary); max-width: 460px; }
+    .cta-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; flex-shrink: 0; }
+    .guarantee-badge {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--color-teal-08); border: 1px solid var(--color-teal-25);
+      border-radius: 8px; padding: 12px 16px;
+    }
+    .guarantee-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--color-teal-15); border: 1px solid var(--color-teal-30);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .guarantee-text { font-size: 12px; line-height: 1.4; color: var(--color-teal); }
+    .guarantee-text strong { font-weight: 600; display: block; }
+
+    /* ── Locations ── */
+    .locations-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+    .location-name {
+      font-family: var(--font-display); font-size: 13px; font-weight: 700;
+      color: var(--text-primary); margin-bottom: 8px; letter-spacing: -0.01em;
+    }
+    .location-detail { font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+    .location-detail a { color: var(--color-teal-50); transition: color 200ms; }
+    .location-detail a:hover { color: var(--color-teal); }
+
+    /* ── Footer ── */
+    .footer {
+      background: var(--color-dark-surface);
+      border-top: 1px solid var(--border-default);
+      padding: 64px 48px 40px;
+    }
+    .footer-inner { max-width: 1280px; margin: 0 auto; }
+    .footer-top {
+      display: grid; grid-template-columns: 240px 1fr; gap: 64px;
+      padding-bottom: 48px; border-bottom: 1px solid var(--border-default);
+      margin-bottom: 40px;
+    }
+    .footer-brand p { font-size: 13px; line-height: 1.7; color: var(--text-secondary); margin-top: 12px; }
+    .footer-badges { display: flex; gap: 8px; margin-top: 16px; }
+    .footer-badge {
+      background: var(--color-floating-surface); border: 1px solid var(--border-default);
+      border-radius: 4px; padding: 3px 8px;
+      font-size: 10px; font-family: var(--font-mono);
+      color: var(--color-steel); letter-spacing: 0.06em;
+    }
+    .footer-links-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+    .footer-col-title {
+      font-family: var(--font-display); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--color-steel); margin-bottom: 16px;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 13px; color: var(--text-secondary); transition: color 200ms; }
+    .footer-links a:hover { color: var(--text-primary); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; }
+    .footer-legal { font-size: 12px; color: var(--text-secondary); }
+    .footer-legal a { color: var(--text-secondary); transition: color 200ms; }
+    .footer-legal a:hover { color: var(--text-primary); }
+    .footer-socials { display: flex; gap: 16px; }
+    .footer-socials a {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border-default);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-steel); transition: border-color 200ms, color 200ms;
+    }
+    .footer-socials a:hover { border-color: var(--border-active); color: var(--color-teal); }
+
+    /* ── GSAP will-change hints ── */
+    .gsap-reveal { will-change: transform, opacity; }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- ══ NAV ══ -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo">
+      <div class="nav-logo-mark">
+        <img src="brand_assets/logo.png" alt="Automated Impact logo mark"/>
+      </div>
+      Automated Impact
+    </div>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#expertise">Expertise</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn-ghost">Sign in</button>
+      <button class="btn-primary">Book a call</button>
+    </div>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-grid"></div>
+
+    <!-- Floating nodes -->
+    <div class="hero-nodes">
+      <div class="hero-node" id="node0" style="top:18%;left:7%">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div class="hero-node" id="node1" style="top:35%;left:3%">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+      </div>
+      <div class="hero-node" id="node2" style="top:55%;left:8%">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+      </div>
+      <div class="hero-node" id="node3" style="top:20%;right:8%">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><path d="M5.5 8v2a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8"/><path d="M18.5 13v3"/></svg>
+      </div>
+      <div class="hero-node" id="node4" style="top:40%;right:4%">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </div>
+      <div class="hero-node" id="node5" style="top:60%;right:10%">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </div>
+    </div>
+
+    <div class="hero-badge" id="heroBadge">
+      <div class="hero-badge-dot" id="badgePulse"></div>
+      <span>Now deploying AI systems — 90-day results guarantee</span>
+    </div>
+
+    <h1 id="heroH1">AI that ships.<br><em>Results</em> you can measure.</h1>
+
+    <p class="hero-sub" id="heroSub">
+      We identify the workflows where AI compounds. Then we build, deploy, and optimise — until you see the numbers move.
+    </p>
+
+    <div class="hero-actions" id="heroActions">
+      <button class="btn-primary-lg" id="heroCta1">
+        Start a project
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <button class="btn-secondary-lg">
+        See our work
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <p class="hero-social-proof" id="heroProof">
+      <span>40+ workflows</span> deployed across operations, finance, and GTM teams
+    </p>
+
+    <!-- Dashboard Mockup -->
+    <div class="hero-dashboard" id="heroDashboard">
+      <div class="hero-dashboard-inner">
+        <div class="dashboard-topbar">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+          <span class="dash-tab-title">automated-impact / ops-intelligence</span>
+        </div>
+        <div class="dashboard-content">
+          <div class="dashboard-sidebar">
+            <div class="sidebar-item active" data-target="dash-overview"><div class="sidebar-dot"></div>Overview</div>
+            <div class="sidebar-item" data-target="dash-workflows"><div class="sidebar-dot"></div>Workflows</div>
+            <div class="sidebar-item" data-target="dash-agents"><div class="sidebar-dot"></div>Agents</div>
+            <div class="sidebar-item" data-target="dash-deployments"><div class="sidebar-dot"></div>Deployments</div>
+            <div class="sidebar-item" data-target="dash-metrics"><div class="sidebar-dot"></div>Metrics</div>
+            <div class="sidebar-item" data-target="dash-logs"><div class="sidebar-dot"></div>Logs</div>
+          </div>
+          <div class="dashboard-main" style="padding:0;position:relative;overflow:hidden">
+
+            <!-- OVERVIEW -->
+            <div class="dash-panel" id="dash-overview" style="display:flex;flex-direction:column;gap:16px;padding:20px 24px;height:100%">
+              <div class="dashboard-header-row">
+                <div class="dashboard-title">Ops Intelligence — Q2 2026</div>
+                <div class="metric-badge">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                  +63% efficiency
+                </div>
+              </div>
+              <div class="dashboard-metrics">
+                <div class="metric-card"><div class="metric-label">Hours saved / week</div><div class="metric-value teal">420</div></div>
+                <div class="metric-card"><div class="metric-label">Active agents</div><div class="metric-value">18</div></div>
+                <div class="metric-card"><div class="metric-label">Error rate</div><div class="metric-value">0.2%</div></div>
+                <div class="metric-card"><div class="metric-label">Cost reduction</div><div class="metric-value teal">61%</div></div>
+              </div>
+              <div class="chart-area">
+                <div class="chart-label">Weekly throughput vs. baseline</div>
+                <svg class="chart-svg" viewBox="0 0 260 80" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00D4AA" stop-opacity="0.25"/><stop offset="100%" stop-color="#00D4AA" stop-opacity="0"/></linearGradient>
+                    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3B82F6" stop-opacity="0.15"/><stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/></linearGradient>
+                  </defs>
+                  <polygon id="chartFill1" points="10,60 50,52 90,45 130,30 170,22 210,16 250,10 250,80 10,80" fill="url(#g1)" opacity="0"/>
+                  <polyline id="chartLine1" points="10,60 50,52 90,45 130,30 170,22 210,16 250,10" fill="none" stroke="#00D4AA" stroke-width="1.5"/>
+                  <polygon id="chartFill2" points="10,70 50,65 90,62 130,55 170,50 210,46 250,40 250,80 10,80" fill="url(#g2)" opacity="0"/>
+                  <polyline id="chartLine2" points="10,70 50,65 90,62 130,55 170,50 210,46 250,40" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4,2"/>
+                  <circle cx="250" cy="10" r="3" fill="#00D4AA" id="chartDot1"/>
+                  <circle cx="250" cy="40" r="3" fill="#3B82F6" id="chartDot2"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- WORKFLOWS -->
+            <div class="dash-panel" id="dash-workflows" style="display:none;flex-direction:column;gap:0;padding:20px 24px;height:100%;overflow:hidden">
+              <div class="dashboard-header-row" style="margin-bottom:14px">
+                <div class="dashboard-title">Workflows</div>
+                <div class="metric-badge">12 active</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;overflow:hidden">
+                <div style="display:grid;grid-template-columns:1fr 80px 70px 80px;gap:8px;padding:0 10px 8px;border-bottom:1px solid var(--border-default)">
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--color-steel);text-transform:uppercase;letter-spacing:0.08em">Name</span>
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--color-steel);text-transform:uppercase;letter-spacing:0.08em">Status</span>
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--color-steel);text-transform:uppercase;letter-spacing:0.08em;text-align:right">Runs</span>
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--color-steel);text-transform:uppercase;letter-spacing:0.08em;text-align:right">Last run</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 80px 70px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">invoice-processor</span><span style="font-size:11px;font-family:var(--font-mono);color:#00D4AA">● running</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body);text-align:right">1,842</span><span style="font-size:11px;font-family:var(--font-mono);color:var(--color-steel);text-align:right">2m ago</span></div>
+                <div style="display:grid;grid-template-columns:1fr 80px 70px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">crm-enrichment</span><span style="font-size:11px;font-family:var(--font-mono);color:#00D4AA">● running</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body);text-align:right">934</span><span style="font-size:11px;font-family:var(--font-mono);color:var(--color-steel);text-align:right">5m ago</span></div>
+                <div style="display:grid;grid-template-columns:1fr 80px 70px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">ops-report-gen</span><span style="font-size:11px;font-family:var(--font-mono);color:#F59E0B">● paused</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body);text-align:right">412</span><span style="font-size:11px;font-family:var(--font-mono);color:var(--color-steel);text-align:right">1h ago</span></div>
+                <div style="display:grid;grid-template-columns:1fr 80px 70px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">lead-scorer</span><span style="font-size:11px;font-family:var(--font-mono);color:#00D4AA">● running</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body);text-align:right">2,201</span><span style="font-size:11px;font-family:var(--font-mono);color:var(--color-steel);text-align:right">8m ago</span></div>
+                <div style="display:grid;grid-template-columns:1fr 80px 70px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">fulfilment-check</span><span style="font-size:11px;font-family:var(--font-mono);color:#3D4A5C">● idle</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body);text-align:right">88</span><span style="font-size:11px;font-family:var(--font-mono);color:var(--color-steel);text-align:right">3h ago</span></div>
+              </div>
+            </div>
+
+            <!-- AGENTS -->
+            <div class="dash-panel" id="dash-agents" style="display:none;flex-direction:column;gap:8px;padding:20px 24px;height:100%">
+              <div class="dashboard-header-row" style="margin-bottom:6px">
+                <div class="dashboard-title">Agent registry</div>
+                <div class="metric-badge">18 deployed</div>
+              </div>
+              <div class="agent-row" style="border-color:rgba(0,212,170,0.3);margin-bottom:0"><div class="agent-dot" style="background:#00D4AA"></div><span class="agent-name">crm-sync-agent</span><span class="agent-status" style="color:#00D4AA">active</span></div>
+              <div class="agent-row" style="margin-bottom:0"><div class="agent-dot" style="background:#00D4AA"></div><span class="agent-name">invoice-processor-agent</span><span class="agent-status" style="color:#00D4AA">active</span></div>
+              <div class="agent-row" style="margin-bottom:0"><div class="agent-dot" style="background:#F59E0B"></div><span class="agent-name">anomaly-detector</span><span class="agent-status" style="color:#F59E0B">warning</span></div>
+              <div class="agent-row" style="margin-bottom:0"><div class="agent-dot" style="background:#3D4A5C"></div><span class="agent-name">report-writer-agent</span><span class="agent-status" style="color:#3D4A5C">idle</span></div>
+              <div class="agent-row" style="margin-bottom:0"><div class="agent-dot" style="background:#3D4A5C"></div><span class="agent-name">data-ingestion-agent</span><span class="agent-status" style="color:#3D4A5C">idle</span></div>
+            </div>
+
+            <!-- DEPLOYMENTS -->
+            <div class="dash-panel" id="dash-deployments" style="display:none;flex-direction:column;gap:0;padding:20px 24px;height:100%">
+              <div class="dashboard-header-row" style="margin-bottom:14px">
+                <div class="dashboard-title">Deployments</div>
+                <div class="metric-badge">v2.4.1 current</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="display:grid;grid-template-columns:1fr 72px 64px 80px;gap:8px;padding:0 10px 8px;border-bottom:1px solid var(--border-default)">
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--color-steel);text-transform:uppercase;letter-spacing:0.08em">Service</span>
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--color-steel);text-transform:uppercase;letter-spacing:0.08em">Env</span>
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--color-steel);text-transform:uppercase;letter-spacing:0.08em">Version</span>
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--color-steel);text-transform:uppercase;letter-spacing:0.08em;text-align:right">Status</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 72px 64px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">ops-core</span><span style="font-size:11px;font-family:var(--font-mono);color:var(--color-steel)">prod</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">v2.4.1</span><span style="font-size:11px;font-family:var(--font-mono);color:#00D4AA;text-align:right">● live</span></div>
+                <div style="display:grid;grid-template-columns:1fr 72px 64px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">crm-bridge</span><span style="font-size:11px;font-family:var(--font-mono);color:var(--color-steel)">prod</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">v1.9.0</span><span style="font-size:11px;font-family:var(--font-mono);color:#00D4AA;text-align:right">● live</span></div>
+                <div style="display:grid;grid-template-columns:1fr 72px 64px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">report-engine</span><span style="font-size:11px;font-family:var(--font-mono);color:#6366F1">staging</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">v2.5.0-rc</span><span style="font-size:11px;font-family:var(--font-mono);color:#F59E0B;text-align:right">● review</span></div>
+                <div style="display:grid;grid-template-columns:1fr 72px 64px 80px;gap:8px;padding:7px 10px;background:var(--color-floating-surface);border-radius:5px"><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">anomaly-svc</span><span style="font-size:11px;font-family:var(--font-mono);color:var(--color-steel)">prod</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--text-body)">v1.2.3</span><span style="font-size:11px;font-family:var(--font-mono);color:#00D4AA;text-align:right">● live</span></div>
+              </div>
+            </div>
+
+            <!-- METRICS -->
+            <div class="dash-panel" id="dash-metrics" style="display:none;flex-direction:column;gap:12px;padding:20px 24px;height:100%">
+              <div class="dashboard-header-row" style="margin-bottom:2px">
+                <div class="dashboard-title">Performance metrics</div>
+                <div class="metric-badge">last 7 days</div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+                <div class="metric-card"><div class="metric-label">Throughput / day</div><div class="metric-value teal">8,420</div></div>
+                <div class="metric-card"><div class="metric-label">Avg latency</div><div class="metric-value">140ms</div></div>
+                <div class="metric-card"><div class="metric-label">Error rate</div><div class="metric-value">0.2%</div></div>
+                <div class="metric-card"><div class="metric-label">Hours saved / wk</div><div class="metric-value teal">420</div></div>
+                <div class="metric-card"><div class="metric-label">Cost / 1k runs</div><div class="metric-value">$0.18</div></div>
+                <div class="metric-card"><div class="metric-label">Uptime</div><div class="metric-value teal">99.97%</div></div>
+              </div>
+            </div>
+
+            <!-- LOGS -->
+            <div class="dash-panel" id="dash-logs" style="display:none;flex-direction:column;gap:8px;padding:20px 24px;height:100%;overflow:hidden">
+              <div class="dashboard-header-row" style="margin-bottom:6px">
+                <div class="dashboard-title">Live log stream</div>
+                <div class="metric-badge" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#EF4444">1 error</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;font-family:var(--font-mono);font-size:11px;overflow:hidden">
+                <div style="display:flex;gap:12px;padding:5px 8px;border-radius:4px;background:var(--color-floating-surface)"><span style="color:var(--color-steel);flex-shrink:0">09:42:01</span><span style="color:#00D4AA;flex-shrink:0">INFO</span><span style="color:var(--text-body)">invoice-processor: batch complete — 142 records</span></div>
+                <div style="display:flex;gap:12px;padding:5px 8px;border-radius:4px;background:var(--color-floating-surface)"><span style="color:var(--color-steel);flex-shrink:0">09:41:58</span><span style="color:#00D4AA;flex-shrink:0">INFO</span><span style="color:var(--text-body)">crm-sync-agent: 34 contacts enriched</span></div>
+                <div style="display:flex;gap:12px;padding:5px 8px;border-radius:4px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2)"><span style="color:var(--color-steel);flex-shrink:0">09:41:44</span><span style="color:#EF4444;flex-shrink:0">ERROR</span><span style="color:#EF4444">anomaly-detector: rate limit on Snowflake connector</span></div>
+                <div style="display:flex;gap:12px;padding:5px 8px;border-radius:4px;background:var(--color-floating-surface)"><span style="color:var(--color-steel);flex-shrink:0">09:41:31</span><span style="color:#00D4AA;flex-shrink:0">INFO</span><span style="color:var(--text-body)">lead-scorer: model inference 98ms p95</span></div>
+                <div style="display:flex;gap:12px;padding:5px 8px;border-radius:4px;background:var(--color-floating-surface)"><span style="color:var(--color-steel);flex-shrink:0">09:41:20</span><span style="color:#F59E0B;flex-shrink:0">WARN</span><span style="color:var(--text-body)">ops-report-gen: queue depth 180 — threshold 150</span></div>
+                <div style="display:flex;gap:12px;padding:5px 8px;border-radius:4px;background:var(--color-floating-surface)"><span style="color:var(--color-steel);flex-shrink:0">09:41:08</span><span style="color:#00D4AA;flex-shrink:0">INFO</span><span style="color:var(--text-body)">crm-bridge: heartbeat OK</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SERVICES ══ -->
+  <section class="section" id="services" style="padding-top:80px">
+    <div class="gsap-reveal" id="servicesHead">
+      <div class="overline">What we build</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start">
+        <div>
+          <h2 class="section-title">Every engagement ships AI that works.</h2>
+          <p class="section-sub">We don't consult. We build, deploy, and hand over systems that run autonomously — with measurable outcomes from the first 30 days.</p>
+        </div>
+      </div>
+    </div>
+    <div style="height:40px"></div>
+    <div class="services-grid">
+      <div class="services-list" id="servicesList">
+        <div class="service-item active" data-index="0">
+          <div class="service-item-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><path d="M5.5 8v2a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8"/><path d="M18.5 13v3"/></svg>
+          </div>
+          <div class="service-item-text">
+            <h4>Workflow automation</h4>
+            <p>Map, prioritise and automate high-volume operational tasks. We focus on workflows with clear input/output so ROI is measurable from week one.</p>
+          </div>
+        </div>
+        <div class="service-item" data-index="1">
+          <div class="service-item-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+          </div>
+          <div class="service-item-text">
+            <h4>Custom AI agents</h4>
+            <p>Purpose-built agents that operate inside your existing toolstack — CRMs, ERPs, data warehouses. No rip-and-replace.</p>
+          </div>
+        </div>
+        <div class="service-item" data-index="2">
+          <div class="service-item-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+          </div>
+          <div class="service-item-text">
+            <h4>Intelligence reporting</h4>
+            <p>Automated insight pipelines that surface decisions, not dashboards. Your team reads a brief, not a spreadsheet.</p>
+          </div>
+        </div>
+        <div class="service-item" data-index="3">
+          <div class="service-item-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </div>
+          <div class="service-item-text">
+            <h4>Systems integration</h4>
+            <p>Connect disparate systems through AI orchestration layers. We handle the messy middle so your data flows cleanly.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="services-visual" id="servicesVisual">
+        <div class="services-visual-card">
+          <div class="visual-header">
+            <div class="dot dot-red"></div>
+            <div class="dot dot-yellow"></div>
+            <div class="dot dot-green"></div>
+            <span class="visual-title" id="visualTitle">Workflow automation</span>
+          </div>
+          <!-- Panel 0: Workflow -->
+          <div class="visual-panel active" id="panel0" style="padding:20px;display:flex;flex-direction:column;gap:12px;height:calc(100% - 37px)">
+            <div style="color:var(--color-steel);font-size:12px;font-family:var(--font-mono)">workflow_map.json</div>
+            <div class="workflow-nodes">
+              <div class="wf-node"><div class="wf-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><div class="wf-label">Trigger</div></div>
+              <div class="wf-connector"></div>
+              <div class="wf-node"><div class="wf-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div><div class="wf-label">Filter</div></div>
+              <div class="wf-connector"></div>
+              <div class="wf-node"><div class="wf-icon teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></div><div class="wf-label">Transform</div></div>
+              <div class="wf-connector"></div>
+              <div class="wf-node"><div class="wf-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><path d="M5.5 8v2a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8"/></svg></div><div class="wf-label">Route</div></div>
+              <div class="wf-connector"></div>
+              <div class="wf-node"><div class="wf-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="wf-label">Output</div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+              <div class="stat-row"><span class="stat-row-label">Tasks processed today</span><span class="stat-row-val" style="color:#00D4AA">1,842</span></div>
+              <div class="stat-row"><span class="stat-row-label">Avg. latency</span><span class="stat-row-val">140ms</span></div>
+              <div class="stat-row"><span class="stat-row-label">Error rate</span><span class="stat-row-val">0.03%</span></div>
+            </div>
+          </div>
+          <!-- Panel 1: Agents -->
+          <div class="visual-panel" id="panel1" style="padding:20px;height:calc(100% - 37px)">
+            <div style="color:var(--color-steel);font-size:12px;font-family:var(--font-mono);margin-bottom:8px">agent_registry</div>
+            <div class="agent-row" style="border-color:rgba(0,212,170,0.3)"><div class="agent-dot" style="background:#00D4AA"></div><span class="agent-name">crm-sync-agent</span><span class="agent-status" style="color:#00D4AA">active</span></div>
+            <div class="agent-row"><div class="agent-dot" style="background:#3D4A5C"></div><span class="agent-name">data-ingestion-agent</span><span class="agent-status" style="color:#3D4A5C">idle</span></div>
+            <div class="agent-row"><div class="agent-dot" style="background:#F59E0B"></div><span class="agent-name">anomaly-detector</span><span class="agent-status" style="color:#F59E0B">warning</span></div>
+            <div class="agent-row"><div class="agent-dot" style="background:#3D4A5C"></div><span class="agent-name">report-writer-agent</span><span class="agent-status" style="color:#3D4A5C">idle</span></div>
+          </div>
+          <!-- Panel 2: Reporting -->
+          <div class="visual-panel" id="panel2" style="padding:20px;height:calc(100% - 37px)">
+            <div style="color:var(--color-steel);font-size:12px;font-family:var(--font-mono);margin-bottom:12px">weekly_brief.md</div>
+            <div style="background:var(--color-floating-surface);border:1px solid var(--border-default);border-radius:6px;padding:16px;flex:1">
+              <div style="font-size:13px;font-family:var(--font-display);font-weight:600;color:var(--text-primary);margin-bottom:12px">Ops brief — week 16</div>
+              <div class="brief-line"><div class="brief-dot"></div><span class="brief-text">Pipeline velocity up 28% vs last week.</span></div>
+              <div class="brief-line"><div class="brief-dot"></div><span class="brief-text">3 anomalies detected in fulfilment data.</span></div>
+              <div class="brief-line"><div class="brief-dot"></div><span class="brief-text">Top blocker: manual approval queue (180 items).</span></div>
+            </div>
+          </div>
+          <!-- Panel 3: Integration -->
+          <div class="visual-panel" id="panel3" style="padding:20px;height:calc(100% - 37px)">
+            <div style="color:var(--color-steel);font-size:12px;font-family:var(--font-mono);margin-bottom:12px">integrations.config</div>
+            <div class="integration-grid">
+              <div class="integration-item"><div class="integration-dot"></div><span class="integration-name">Salesforce</span></div>
+              <div class="integration-item"><div class="integration-dot"></div><span class="integration-name">HubSpot</span></div>
+              <div class="integration-item"><div class="integration-dot"></div><span class="integration-name">Snowflake</span></div>
+              <div class="integration-item"><div class="integration-dot"></div><span class="integration-name">Postgres</span></div>
+              <div class="integration-item"><div class="integration-dot"></div><span class="integration-name">Slack</span></div>
+              <div class="integration-item"><div class="integration-dot"></div><span class="integration-name">Notion</span></div>
+              <div class="integration-item"><div class="integration-dot"></div><span class="integration-name">Zapier</span></div>
+              <div class="integration-item"><div class="integration-dot"></div><span class="integration-name">Linear</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ METRICS ══ -->
+  <section class="section" id="results" style="padding-top:0">
+    <div class="divider" style="margin-bottom:80px"></div>
+    <div class="gsap-reveal" id="metricsHead">
+      <div class="overline">Outcomes</div>
+      <h2 class="section-title" style="margin-bottom:48px">Precision. Not promises.</h2>
+    </div>
+    <div class="metrics-row">
+      <div class="stat-card gsap-reveal" id="stat0">
+        <div class="stat-number" data-target="60" data-suffix="%">0%</div>
+        <div class="stat-desc">Average reduction in manual operations within 90 days of deployment.</div>
+      </div>
+      <div class="stat-card gsap-reveal" id="stat1">
+        <div class="stat-number" data-target="18" data-suffix=" days">0 days</div>
+        <div class="stat-desc">Median time from kickoff to first autonomous workflow running in production.</div>
+      </div>
+      <div class="stat-card gsap-reveal" id="stat2">
+        <div class="stat-number" data-target="40" data-suffix="+">0+</div>
+        <div class="stat-desc">AI workflows shipped across finance, ops, GTM, and support teams.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TEAM ══ -->
+  <section class="section" id="team" style="padding-top:0">
+    <div class="divider" style="margin-bottom:80px"></div>
+    <div class="gsap-reveal" id="teamHead" style="margin-bottom:48px">
+      <div class="overline">The team</div>
+      <h2 class="section-title">Small by design.<br>Precise by necessity.</h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card gsap-reveal">
+        <div class="team-photo"><div class="team-photo-placeholder"><div class="team-initials-wrap"><span class="team-photo-initials">AM</span></div></div><div class="team-photo-overlay"></div></div>
+        <div class="team-info"><div class="team-name">Alex Mercer</div><div class="team-role">Founder & CEO</div><a class="team-linkedin" href="#">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> linkedin
+        </a></div>
+      </div>
+      <div class="team-card gsap-reveal">
+        <div class="team-photo"><div class="team-photo-placeholder"><div class="team-initials-wrap"><span class="team-photo-initials">SC</span></div></div><div class="team-photo-overlay"></div></div>
+        <div class="team-info"><div class="team-name">Sarah Chen</div><div class="team-role">Head of AI Engineering</div><a class="team-linkedin" href="#">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> linkedin
+        </a></div>
+      </div>
+      <div class="team-card gsap-reveal">
+        <div class="team-photo"><div class="team-photo-placeholder"><div class="team-initials-wrap"><span class="team-photo-initials">DE</span></div></div><div class="team-photo-overlay"></div></div>
+        <div class="team-info"><div class="team-name">Dario Esposito</div><div class="team-role">Lead Systems Architect</div><a class="team-linkedin" href="#">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> linkedin
+        </a></div>
+      </div>
+      <div class="team-card gsap-reveal">
+        <div class="team-photo"><div class="team-photo-placeholder"><div class="team-initials-wrap"><span class="team-photo-initials">PN</span></div></div><div class="team-photo-overlay"></div></div>
+        <div class="team-info"><div class="team-name">Priya Nair</div><div class="team-role">Head of Client Outcomes</div><a class="team-linkedin" href="#">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg> linkedin
+        </a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FAQ ══ -->
+  <div class="faq-section" id="faq">
+    <div class="faq-inner">
+      <div class="gsap-reveal" id="faqHead">
+        <div class="overline">FAQ</div>
+        <h2 class="section-title">Frequently asked questions</h2>
+        <p class="section-sub" style="margin-top:8px">Still have questions? <a href="#" style="color:var(--color-teal)">Email us directly.</a></p>
+      </div>
+      <div class="faq-list" id="faqList">
+        <div class="faq-item gsap-reveal">
+          <div class="faq-question">
+            <span class="faq-question-text">What makes Automated Impact different from other AI consultancies?</span>
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer"><div class="faq-answer-inner">We don't produce strategy decks. We ship production systems. Every engagement ends with deployed, running AI — not a PowerPoint with recommendations. We're measured on your outcomes, not our hours.</div></div>
+        </div>
+        <div class="faq-item gsap-reveal">
+          <div class="faq-question">
+            <span class="faq-question-text">How long does a typical engagement take?</span>
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer"><div class="faq-answer-inner">First workflows are live within 3–4 weeks. Full deployment across 3–5 workflows takes 60–90 days. We operate in short cycles so you see value before the engagement ends.</div></div>
+        </div>
+        <div class="faq-item gsap-reveal">
+          <div class="faq-question">
+            <span class="faq-question-text">Do you work with our existing tools, or do we need new infrastructure?</span>
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer"><div class="faq-answer-inner">We build inside your current stack. We've integrated with Salesforce, HubSpot, Snowflake, Postgres, Notion, Linear, Slack, and 30+ others. No rip-and-replace required.</div></div>
+        </div>
+        <div class="faq-item gsap-reveal">
+          <div class="faq-question">
+            <span class="faq-question-text">What happens if we don't see results in 90 days?</span>
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer"><div class="faq-answer-inner">We refund the engagement. We only take on work where we're confident the ROI is measurable and real. If we can't define success criteria upfront, we tell you.</div></div>
+        </div>
+        <div class="faq-item gsap-reveal">
+          <div class="faq-question">
+            <span class="faq-question-text">What size of company do you typically work with?</span>
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer"><div class="faq-answer-inner">Series A through Series D, and mid-market operators with $10M–$200M in revenue. You need enough process volume to justify automation, but enough agility to implement fast.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CTA ══ -->
+  <section class="section cta-section" id="cta">
+    <div class="gsap-reveal" id="ctaReveal">
+      <div class="cta-inner">
+        <div>
+          <div class="overline">Ready to start</div>
+          <div class="cta-title">Reduce manual ops by 60%<br>in 90 days — or we refund it.</div>
+          <p class="cta-sub">Book a 30-minute scoping call. We'll identify your highest-ROI workflows and tell you exactly what we'd build — no commitment required.</p>
+          <div style="display:flex;gap:12px;margin-top:32px">
+            <button class="btn-primary-lg">Book a scoping call</button>
+            <button class="btn-secondary-lg">View case studies</button>
+          </div>
+        </div>
+        <div class="cta-right">
+          <div class="guarantee-badge">
+            <div class="guarantee-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="guarantee-text"><strong>90-day guarantee</strong>Results or full refund.</div>
+          </div>
+          <div class="guarantee-badge" style="margin-top:8px">
+            <div class="guarantee-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="guarantee-text"><strong>Dedicated team</strong>2 engineers + PM on every project.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ LOCATIONS ══ -->
+  <section class="section" style="padding-top:0;padding-bottom:64px">
+    <div class="divider" style="margin-bottom:64px"></div>
+    <div class="locations-grid gsap-reveal" id="locationsReveal">
+      <div>
+        <div class="location-name">New York</div>
+        <div class="location-detail">+1 212 555 0190</div>
+        <div class="location-detail" style="margin-top:6px;white-space:pre-line">340 Pine Street
+New York, NY 10001
+United States</div>
+      </div>
+      <div>
+        <div class="location-name">London</div>
+        <div class="location-detail">+44 20 3456 7890</div>
+        <div class="location-detail" style="margin-top:6px;white-space:pre-line">22 Moorgate
+London, EC2R 6DA
+United Kingdom</div>
+      </div>
+      <div>
+        <div class="location-name">Singapore</div>
+        <div class="location-detail">+65 6123 4567</div>
+        <div class="location-detail" style="margin-top:6px;white-space:pre-line">1 Raffles Place
+Singapore 048616</div>
+      </div>
+      <div>
+        <div class="location-name">Enquiries</div>
+        <div class="location-detail">
+          <div style="margin-bottom:4px">Have a question or feedback</div>
+          <div style="font-family:var(--font-mono);font-size:12px">
+            <a href="mailto:hello@automatedimpact.ai">hello@automatedimpact.ai</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="nav-logo" style="font-size:15px">
+            <div class="nav-logo-mark">
+              <img src="brand_assets/logo.png" alt="Automated Impact logo mark"/>
+            </div>
+            Automated Impact
+          </div>
+          <p>Your B2B AI implementation partner. We build systems that produce measurable business outcomes.</p>
+          <div class="footer-badges">
+            <div class="footer-badge">NVIDIA partner</div>
+            <div class="footer-badge">SOC 2</div>
+            <div class="footer-badge">ISO 27001</div>
+          </div>
+        </div>
+        <div class="footer-links-grid">
+          <div>
+            <div class="footer-col-title">Agency</div>
+            <ul class="footer-links">
+              <li><a href="#">Services</a></li>
+              <li><a href="#">Process</a></li>
+              <li><a href="#">Expertise</a></li>
+              <li><a href="#">Case Studies</a></li>
+              <li><a href="#">Pricing</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="footer-col-title">Resources</div>
+            <ul class="footer-links">
+              <li><a href="#">Blog</a></li>
+              <li><a href="#">Newsletter</a></li>
+              <li><a href="#">Documentation</a></li>
+              <li><a href="#">Changelog</a></li>
+              <li><a href="#">Status</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="footer-col-title">Company</div>
+            <ul class="footer-links">
+              <li><a href="#">About</a></li>
+              <li><a href="#">Careers</a></li>
+              <li><a href="#">Press</a></li>
+              <li><a href="#">Partners</a></li>
+              <li><a href="#">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="footer-col-title">Legal</div>
+            <ul class="footer-links">
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+              <li><a href="#">Cookie Policy</a></li>
+              <li><a href="#">DPA</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-legal">
+          © 2026 Automated Impact Ltd. All rights reserved. &nbsp;·&nbsp;
+          <a href="#">Privacy</a> &nbsp;·&nbsp; <a href="#">Terms</a>
+        </div>
+        <div class="footer-socials">
+          <a href="#">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a href="#">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+          </a>
+          <a href="#">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══ BOOKING MODAL ══ -->
+  <div id="bookingModal" style="display:none;position:fixed;inset:0;z-index:5000;align-items:center;justify-content:center">
+    <div id="bookingOverlay" style="position:absolute;inset:0;background:rgba(13,15,20,0.85);backdrop-filter:blur(8px)"></div>
+    <div id="bookingCard" style="position:relative;background:var(--color-dark-surface);border:1px solid var(--border-strong);border-radius:12px;padding:48px;width:100%;max-width:520px;margin:24px;box-shadow:0 24px 80px rgba(0,0,0,0.5),0 0 0 1px var(--border-default);transform:translateY(20px);opacity:0">
+      <button id="bookingClose" style="position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;color:var(--color-steel);padding:4px;transition:color 200ms" title="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="overline" style="margin-bottom:8px">Book a call</div>
+      <h3 style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--text-primary);margin-bottom:8px;letter-spacing:-0.02em">Let's scope your project</h3>
+      <p style="font-size:14px;color:var(--color-steel);line-height:1.6;margin-bottom:32px">30 minutes. We'll identify your highest-ROI workflows and tell you exactly what we'd build.</p>
+      <form id="bookingForm" style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:500;color:var(--color-steel);margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase">First name</label>
+            <input type="text" placeholder="Alex" required style="width:100%;background:var(--color-code-bg);border:1px solid var(--border-default);border-radius:var(--radius-default);padding:10px 14px;font-size:14px;color:var(--text-primary);font-family:var(--font-body);outline:none;transition:border-color 200ms" class="modal-input"/>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:500;color:var(--color-steel);margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase">Last name</label>
+            <input type="text" placeholder="Mercer" required style="width:100%;background:var(--color-code-bg);border:1px solid var(--border-default);border-radius:var(--radius-default);padding:10px 14px;font-size:14px;color:var(--text-primary);font-family:var(--font-body);outline:none;transition:border-color 200ms" class="modal-input"/>
+          </div>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:500;color:var(--color-steel);margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase">Work email</label>
+          <input type="email" placeholder="alex@yourcompany.com" required style="width:100%;background:var(--color-code-bg);border:1px solid var(--border-default);border-radius:var(--radius-default);padding:10px 14px;font-size:14px;color:var(--text-primary);font-family:var(--font-body);outline:none;transition:border-color 200ms" class="modal-input"/>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:500;color:var(--color-steel);margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase">Company</label>
+          <input type="text" placeholder="Acme Corp" required style="width:100%;background:var(--color-code-bg);border:1px solid var(--border-default);border-radius:var(--radius-default);padding:10px 14px;font-size:14px;color:var(--text-primary);font-family:var(--font-body);outline:none;transition:border-color 200ms" class="modal-input"/>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:500;color:var(--color-steel);margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase">Biggest operational bottleneck</label>
+          <textarea placeholder="We spend too much time manually processing..." rows="3" style="width:100%;background:var(--color-code-bg);border:1px solid var(--border-default);border-radius:var(--radius-default);padding:10px 14px;font-size:14px;color:var(--text-primary);font-family:var(--font-body);outline:none;transition:border-color 200ms;resize:none" class="modal-input"></textarea>
+        </div>
+        <button type="submit" class="btn-primary-lg" style="width:100%;justify-content:center;margin-top:4px">
+          Request a call
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══ SIGN-IN MODAL ══ -->
+  <div id="signinModal" style="display:none;position:fixed;inset:0;z-index:5000;align-items:center;justify-content:center">
+    <div id="signinOverlay" style="position:absolute;inset:0;background:rgba(13,15,20,0.85);backdrop-filter:blur(8px)"></div>
+    <div id="signinCard" style="position:relative;background:var(--color-dark-surface);border:1px solid var(--border-strong);border-radius:12px;padding:48px;width:100%;max-width:420px;margin:24px;box-shadow:0 24px 80px rgba(0,0,0,0.5);transform:translateY(20px);opacity:0">
+      <button id="signinClose" style="position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;color:var(--color-steel);padding:4px;transition:color 200ms" title="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="overline" style="margin-bottom:8px">Client portal</div>
+      <h3 style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--text-primary);margin-bottom:8px;letter-spacing:-0.02em">Welcome back</h3>
+      <p style="font-size:14px;color:var(--color-steel);line-height:1.6;margin-bottom:32px">Sign in to access your project dashboard and deployment metrics.</p>
+      <form id="signinForm" style="display:flex;flex-direction:column;gap:16px">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:500;color:var(--color-steel);margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase">Email</label>
+          <input type="email" placeholder="alex@yourcompany.com" required style="width:100%;background:var(--color-code-bg);border:1px solid var(--border-default);border-radius:var(--radius-default);padding:10px 14px;font-size:14px;color:var(--text-primary);font-family:var(--font-body);outline:none;transition:border-color 200ms" class="modal-input"/>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:500;color:var(--color-steel);margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase">Password</label>
+          <input type="password" placeholder="••••••••" required style="width:100%;background:var(--color-code-bg);border:1px solid var(--border-default);border-radius:var(--radius-default);padding:10px 14px;font-size:14px;color:var(--text-primary);font-family:var(--font-body);outline:none;transition:border-color 200ms" class="modal-input"/>
+        </div>
+        <div style="display:flex;justify-content:flex-end">
+          <a href="#" id="forgotLink" style="font-size:13px;color:var(--color-teal);opacity:0.7;transition:opacity 200ms">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn-primary-lg" style="width:100%;justify-content:center">
+          Sign in
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+      <p style="text-align:center;font-size:13px;color:var(--color-steel);margin-top:20px">Don't have an account? <a href="#" id="switchToBooking" style="color:var(--color-teal)">Book a call instead.</a></p>
+    </div>
+  </div>
+
+  <!-- ══ TOAST CONTAINER ══ -->
+  <div id="toastContainer" style="position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:9990;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none"></div>
+
+  <style>
+    .modal-input:focus { border-color: var(--color-teal-40) !important; box-shadow: 0 0 0 3px rgba(0,212,170,0.08); }
+    .modal-input::placeholder { color: var(--color-steel); }
+    #bookingModal.open, #signinModal.open { display: flex; }
+    .toast {
+      background: var(--color-floating-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      padding: 12px 20px;
+      font-size: 13px; font-family: var(--font-body);
+      color: var(--text-body);
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: var(--shadow-elevation-4);
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .toast.success { border-color: var(--color-teal-30); }
+    .toast-icon { width: 18px; height: 18px; border-radius: 50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .toast.success .toast-icon { background: var(--color-teal-15); }
+    .toast.info .toast-icon { background: rgba(61,74,92,0.4); }
+  </style>
+
+  <!-- ══ GSAP ══ -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ── Custom cursor ── */
+    const cursor = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursorRing');
+    let mx = 0, my = 0;
+    window.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      gsap.to(cursor, { x: mx, y: my, duration: 0.08, ease: 'none' });
+      gsap.to(cursorRing, { x: mx, y: my, duration: 0.22, ease: 'power2.out' });
+    });
+    document.querySelectorAll('button, a, .service-item, .faq-question, .team-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        gsap.to(cursorRing, { scale: 1.8, borderColor: 'rgba(0,212,170,0.6)', duration: 0.2 });
+        gsap.to(cursor, { scale: 0.5, duration: 0.2 });
+      });
+      el.addEventListener('mouseleave', () => {
+        gsap.to(cursorRing, { scale: 1, borderColor: 'rgba(0,212,170,0.4)', duration: 0.2 });
+        gsap.to(cursor, { scale: 1, duration: 0.2 });
+      });
+    });
+
+    /* ── Badge pulse ── */
+    gsap.to('#badgePulse', {
+      opacity: 0.3, scale: 0.7,
+      repeat: -1, yoyo: true, duration: 1.2, ease: 'sine.inOut'
+    });
+
+    /* ── Floating hero nodes ── */
+    [0,1,2,3,4,5].forEach(i => {
+      gsap.to(`#node${i}`, {
+        y: -10 - i * 2,
+        x: i % 2 === 0 ? 4 : -4,
+        repeat: -1, yoyo: true,
+        duration: 4 + i * 0.8,
+        delay: i * 0.5,
+        ease: 'sine.inOut'
+      });
+    });
+
+    /* ── Hero entrance timeline ── */
+    const heroTl = gsap.timeline({ delay: 0.2 });
+    heroTl
+      .to('#heroBadge', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', from: { y: 20 } })
+      .fromTo('#heroH1', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, '-=0.4')
+      .fromTo('#heroSub', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.5')
+      .fromTo('#heroActions', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '-=0.4')
+      .fromTo('#heroProof', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.2')
+      .fromTo('#heroDashboard', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, '-=0.3');
+
+    /* ── Chart SVG draw animation ── */
+    heroTl.add(() => {
+      const line1 = document.getElementById('chartLine1');
+      const line2 = document.getElementById('chartLine2');
+      const fill1 = document.getElementById('chartFill1');
+      const fill2 = document.getElementById('chartFill2');
+
+      function getTotalLength(polyline) {
+        let pts = polyline.getAttribute('points').trim().split(/\s+/).map(p => p.split(',').map(Number));
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) {
+          len += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+        }
+        return len;
+      }
+      const len1 = getTotalLength(line1);
+      const len2 = getTotalLength(line2);
+
+      gsap.set([line1, line2], { strokeDasharray: (i) => i===0?len1:len2, strokeDashoffset: (i) => i===0?len1:len2 });
+      gsap.to(line1, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut' });
+      gsap.to(line2, { strokeDashoffset: 0, duration: 1.4, delay: 0.15, ease: 'power2.inOut' });
+      gsap.to([fill1, fill2], { opacity: 1, duration: 0.8, delay: 0.8, ease: 'power2.out' });
+    }, '-=0.5');
+
+    /* ── Nav scroll effect ── */
+    ScrollTrigger.create({
+      start: 'top -80',
+      onUpdate: self => {
+        const nav = document.getElementById('nav');
+        nav.style.borderBottomColor = self.progress > 0
+          ? 'rgba(61,74,92,0.5)' : 'rgba(61,74,92,0.2)';
+      }
+    });
+
+    /* ── Generic scroll reveal helper ── */
+    function scrollReveal(selector, opts = {}) {
+      gsap.utils.toArray(selector).forEach((el, i) => {
+        gsap.fromTo(el,
+          { opacity: 0, y: opts.y ?? 30 },
+          {
+            opacity: 1, y: 0,
+            duration: opts.duration ?? 0.8,
+            delay: (opts.stagger ?? 0) * i,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: opts.start ?? 'top 88%',
+              once: true,
+            }
+          }
+        );
+      });
+    }
+
+    /* ── Services section ── */
+    scrollReveal('#servicesHead', { y: 24 });
+    scrollReveal('#servicesList .service-item', { stagger: 0.1, y: 20 });
+    gsap.fromTo('#servicesVisual',
+      { opacity: 0, x: 30 },
+      { opacity: 1, x: 0, duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: '#servicesVisual', start: 'top 85%', once: true } }
+    );
+
+    /* ── Service tab switching ── */
+    const serviceItems = document.querySelectorAll('.service-item');
+    const panels = document.querySelectorAll('.visual-panel');
+    const visualTitle = document.getElementById('visualTitle');
+    const serviceTitles = ['Workflow automation','Custom AI agents','Intelligence reporting','Systems integration'];
+    const serviceIcons = [
+      `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><path d="M5.5 8v2a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8"/><path d="M18.5 13v3"/></svg>`,
+      `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>`,
+      `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>`,
+      `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`
+    ];
+
+    serviceItems.forEach((item, idx) => {
+      item.addEventListener('click', () => {
+        serviceItems.forEach(i => {
+          i.classList.remove('active');
+          i.querySelector('.service-item-icon').innerHTML = serviceIcons[i.dataset.index].replace('#00D4AA','#3D4A5C');
+        });
+        item.classList.add('active');
+        item.querySelector('.service-item-icon').innerHTML = serviceIcons[idx];
+        visualTitle.textContent = serviceTitles[idx];
+
+        const currentPanel = document.querySelector('.visual-panel.active');
+        const nextPanel = document.getElementById(`panel${idx}`);
+
+        gsap.to(currentPanel, {
+          opacity: 0, x: -12, duration: 0.2, ease: 'power2.in',
+          onComplete: () => {
+            currentPanel.classList.remove('active');
+            currentPanel.style.display = 'none';
+            nextPanel.style.display = 'flex';
+            nextPanel.classList.add('active');
+            gsap.fromTo(nextPanel, { opacity: 0, x: 12 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power2.out' });
+          }
+        });
+      });
+    });
+
+    /* ── Metrics head ── */
+    scrollReveal('#metricsHead', { y: 24 });
+
+    /* ── Counter animation for stats ── */
+    document.querySelectorAll('.stat-number').forEach((el, i) => {
+      const target = parseInt(el.dataset.target);
+      const suffix = el.dataset.suffix;
+      const obj = { val: 0 };
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+          gsap.fromTo(el.parentElement,
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0, duration: 0.7, delay: i * 0.12, ease: 'power3.out' }
+          );
+          gsap.to(obj, {
+            val: target,
+            duration: 1.8,
+            delay: i * 0.12,
+            ease: 'power2.out',
+            onUpdate: () => { el.textContent = Math.round(obj.val) + suffix; }
+          });
+        }
+      });
+    });
+
+    /* ── Team ── */
+    scrollReveal('#teamHead', { y: 24 });
+    gsap.utils.toArray('.team-card').forEach((card, i) => {
+      gsap.fromTo(card,
+        { opacity: 0, y: 40, scale: 0.97 },
+        {
+          opacity: 1, y: 0, scale: 1,
+          duration: 0.7, delay: i * 0.1,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: card, start: 'top 88%', once: true }
+        }
+      );
+    });
+
+    /* ── FAQ ── */
+    scrollReveal('#faqHead', { y: 24 });
+    scrollReveal('#faqList .faq-item', { stagger: 0.08, y: 16 });
+
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+      const question = item.querySelector('.faq-question');
+      const answer = item.querySelector('.faq-answer');
+      const icon = item.querySelector('.faq-icon');
+      const inner = item.querySelector('.faq-answer-inner');
+      answer.style.height = '0px';
+
+      question.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+
+        faqItems.forEach(other => {
+          if (other !== item && other.classList.contains('open')) {
+            other.classList.remove('open');
+            gsap.to(other.querySelector('.faq-answer'), { height: 0, duration: 0.35, ease: 'power2.inOut' });
+            gsap.to(other.querySelector('.faq-icon'), { rotation: 0, duration: 0.3 });
+          }
+        });
+
+        if (!isOpen) {
+          item.classList.add('open');
+          const h = inner.offsetHeight + 20;
+          gsap.to(answer, { height: h, duration: 0.4, ease: 'power3.out' });
+          gsap.to(icon, { rotation: 45, duration: 0.3, ease: 'power2.out' });
+        } else {
+          item.classList.remove('open');
+          gsap.to(answer, { height: 0, duration: 0.35, ease: 'power2.inOut' });
+          gsap.to(icon, { rotation: 0, duration: 0.3 });
+        }
+      });
+    });
+
+    /* ── CTA section ── */
+    gsap.fromTo('#ctaReveal',
+      { opacity: 0, y: 40 },
+      {
+        opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: '#ctaReveal', start: 'top 85%', once: true }
+      }
+    );
+
+    /* ── CTA teal orb pulse ── */
+    gsap.to('.cta-inner::before', { scale: 1.2, repeat: -1, yoyo: true, duration: 3, ease: 'sine.inOut' });
+
+    /* ── Locations ── */
+    scrollReveal('#locationsReveal', { y: 20 });
+
+    /* ── Magnetic buttons ── */
+    document.querySelectorAll('.btn-primary-lg, .btn-primary').forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const rect = btn.getBoundingClientRect();
+        const dx = e.clientX - (rect.left + rect.width / 2);
+        const dy = e.clientY - (rect.top + rect.height / 2);
+        gsap.to(btn, { x: dx * 0.25, y: dy * 0.25, duration: 0.3, ease: 'power2.out' });
+      });
+      btn.addEventListener('mouseleave', () => {
+        gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1,0.5)' });
+      });
+    });
+
+    /* ── Hero parallax on scroll ── */
+    gsap.to('.hero-bg-grid', {
+      yPercent: 30,
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+    });
+    gsap.to('.hero-nodes', {
+      yPercent: 20,
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+    });
+    gsap.to('#heroDashboard', {
+      yPercent: 15,
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+    });
+
+    /* ── Footer fade in ── */
+    gsap.fromTo('footer',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out',
+        scrollTrigger: { trigger: 'footer', start: 'top 92%', once: true } }
+    );
+
+    /* ── Service item hover tilt ── */
+    document.querySelectorAll('.service-item').forEach(item => {
+      item.addEventListener('mouseenter', () => {
+        gsap.to(item, { x: 4, duration: 0.25, ease: 'power2.out' });
+      });
+      item.addEventListener('mouseleave', () => {
+        gsap.to(item, { x: 0, duration: 0.35, ease: 'power2.inOut' });
+      });
+    });
+
+    /* ── Stat card hover glow ── */
+    document.querySelectorAll('.stat-card').forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        gsap.to(card, { boxShadow: '0 8px 40px rgba(0,212,170,0.15)', duration: 0.3 });
+      });
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, { boxShadow: 'none', duration: 0.3 });
+      });
+    });
+
+    /* ══════════════════════════════════
+       TOAST SYSTEM
+    ══════════════════════════════════ */
+    function showToast(msg, type = 'info', duration = 3000) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const iconSvg = type === 'success'
+        ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#00D4AA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+        : `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#3D4A5C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+      toast.innerHTML = `<div class="toast-icon">${iconSvg}</div><span>${msg}</span>`;
+      container.appendChild(toast);
+      gsap.fromTo(toast, { opacity: 0, y: 16, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'power3.out' });
+      setTimeout(() => {
+        gsap.to(toast, { opacity: 0, y: 8, duration: 0.3, ease: 'power2.in', onComplete: () => toast.remove() });
+      }, duration);
+    }
+
+    /* ══════════════════════════════════
+       MODAL HELPERS
+    ══════════════════════════════════ */
+    function openModal(modalId, cardId) {
+      const modal = document.getElementById(modalId);
+      const card  = document.getElementById(cardId);
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      gsap.fromTo(card, { opacity: 0, y: 24, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power3.out' });
+    }
+    function closeModal(modalId, cardId) {
+      const card = document.getElementById(cardId);
+      gsap.to(card, { opacity: 0, y: 16, scale: 0.97, duration: 0.25, ease: 'power2.in', onComplete: () => {
+        document.getElementById(modalId).classList.remove('open');
+        document.body.style.overflow = '';
+      }});
+    }
+
+    /* Booking modal */
+    function openBooking() { openModal('bookingModal', 'bookingCard'); }
+    function closeBooking() { closeModal('bookingModal', 'bookingCard'); }
+
+    document.getElementById('bookingClose').addEventListener('click', closeBooking);
+    document.getElementById('bookingOverlay').addEventListener('click', closeBooking);
+    document.getElementById('bookingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      closeBooking();
+      setTimeout(() => showToast("We'll be in touch within 24 hours — check your inbox.", 'success', 4500), 300);
+    });
+
+    /* Sign-in modal */
+    function openSignin() { openModal('signinModal', 'signinCard'); }
+    function closeSignin() { closeModal('signinModal', 'signinCard'); }
+
+    document.getElementById('signinClose').addEventListener('click', closeSignin);
+    document.getElementById('signinOverlay').addEventListener('click', closeSignin);
+    document.getElementById('signinForm').addEventListener('submit', e => {
+      e.preventDefault();
+      closeSignin();
+      setTimeout(() => showToast('Signing in... (demo mode)', 'info', 3000), 300);
+    });
+    document.getElementById('forgotLink').addEventListener('click', e => {
+      e.preventDefault();
+      showToast('Password reset link sent to your email.', 'success');
+    });
+    document.getElementById('switchToBooking').addEventListener('click', e => {
+      e.preventDefault();
+      closeSignin();
+      setTimeout(openBooking, 300);
+    });
+
+    /* Escape key closes any open modal */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('bookingModal').classList.contains('open')) closeBooking();
+        if (document.getElementById('signinModal').classList.contains('open')) closeSignin();
+      }
+    });
+
+    /* ══════════════════════════════════
+       WIRE UP ALL BUTTONS & LINKS
+    ══════════════════════════════════ */
+
+    /* Nav: Book a call */
+    document.querySelector('.nav-cta .btn-primary').addEventListener('click', openBooking);
+
+    /* Nav: Sign in */
+    document.querySelector('.nav-cta .btn-ghost').addEventListener('click', openSignin);
+
+    /* Hero: Start a project */
+    document.getElementById('heroCta1').addEventListener('click', () => {
+      document.getElementById('cta').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    /* Hero: See our work */
+    document.querySelectorAll('.btn-secondary-lg')[0].addEventListener('click', () => {
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    /* CTA section: Book a scoping call */
+    document.querySelectorAll('.btn-primary-lg')[2].addEventListener('click', openBooking);
+
+    /* CTA section: View case studies */
+    document.querySelectorAll('.btn-secondary-lg')[1].addEventListener('click', () => {
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    /* Team LinkedIn links */
+    const linkedinUrls = [
+      'https://linkedin.com',
+      'https://linkedin.com',
+      'https://linkedin.com',
+      'https://linkedin.com',
+    ];
+    document.querySelectorAll('.team-linkedin').forEach((link, i) => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        window.open(linkedinUrls[i], '_blank', 'noopener');
+      });
+    });
+
+    /* FAQ: "Email us directly" */
+    document.querySelector('.faq-inner a[href="#"]').addEventListener('click', e => {
+      e.preventDefault();
+      window.location.href = 'mailto:hello@automatedimpact.ai';
+    });
+
+    /* Footer social links */
+    const socialUrls = ['https://linkedin.com', 'https://x.com', 'https://github.com'];
+    document.querySelectorAll('.footer-socials a').forEach((a, i) => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        window.open(socialUrls[i], '_blank', 'noopener');
+      });
+    });
+
+    /* Footer link columns — map to sections or show toast */
+    const footerSectionMap = {
+      'Services': '#services', 'Expertise': '#services', 'Results': '#results',
+      'Team': '#team', 'FAQ': '#faq', 'Contact': '#cta',
+    };
+    const comingSoon = ['Process','Case Studies','Pricing','Blog','Newsletter',
+      'Documentation','Changelog','Status','About','Careers','Press','Partners',
+      'Privacy Policy','Terms of Service','Cookie Policy','DPA'];
+
+    document.querySelectorAll('.footer-links a, .footer-legal a').forEach(a => {
+      const label = a.textContent.trim();
+      if (footerSectionMap[label]) {
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          document.querySelector(footerSectionMap[label]).scrollIntoView({ behavior: 'smooth' });
+        });
+      } else if (comingSoon.includes(label) || a.getAttribute('href') === '#') {
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          showToast(`${label} — coming soon.`, 'info');
+        });
+      }
+    });
+
+    /* Sidebar dashboard panel switching */
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const targetId = item.dataset.target;
+        if (!targetId) return;
+
+        // Update active sidebar item
+        document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+        item.classList.add('active');
+        gsap.fromTo(item, { x: 4 }, { x: 0, duration: 0.3, ease: 'power2.out' });
+
+        // Swap panel
+        const currentPanel = Array.from(document.querySelectorAll('.dash-panel')).find(p => p.style.display !== 'none');
+        const nextPanel = document.getElementById(targetId);
+        if (!nextPanel || currentPanel === nextPanel) return;
+
+        gsap.to(currentPanel, {
+          opacity: 0, x: -10, duration: 0.18, ease: 'power2.in',
+          onComplete: () => {
+            currentPanel.style.display = 'none';
+            nextPanel.style.display = 'flex';
+            gsap.fromTo(nextPanel, { opacity: 0, x: 10 }, { opacity: 1, x: 0, duration: 0.25, ease: 'power2.out' });
+          }
+        });
+      });
+    });
+
+    /* Nav link "Expertise" has no section — show toast */
+    document.querySelector('.nav-links a[href="#expertise"]').addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById('services').scrollIntoView({ behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
